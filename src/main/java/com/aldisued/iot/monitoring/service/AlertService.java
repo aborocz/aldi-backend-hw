@@ -34,7 +34,6 @@ public class AlertService {
     this.transactionTemplate = new TransactionTemplate(transactionTemplate);
   }
 
-  @Transactional
   public Alert saveAlert(AlertDto alertDto) {
 
     Alert alert = transactionTemplate.execute(new TransactionCallback<Alert>() {

@@ -1,8 +1,10 @@
 package com.aldisued.iot.monitoring.service;
 
 import com.aldisued.iot.monitoring.dto.SensorReadingDto;
+import com.aldisued.iot.monitoring.entity.Alert;
 import com.aldisued.iot.monitoring.entity.Sensor;
 import com.aldisued.iot.monitoring.entity.SensorReading;
+import com.aldisued.iot.monitoring.entity.SensorType;
 import com.aldisued.iot.monitoring.exception.SensorNotFoundException;
 import com.aldisued.iot.monitoring.repository.SensorReadingRepository;
 import com.aldisued.iot.monitoring.repository.SensorRepository;
@@ -29,7 +31,17 @@ public class SensorReadingService {
     Sensor sensor = sensorRepository.findById(sensorId)
             .orElseThrow(() -> new SensorNotFoundException(sensorId));
     SensorReading sensorReading = new SensorReading(sensorReadingDto.value(), sensorReadingDto.timestamp(), sensor);
+
+    SensorType type = sensor.getType();
+    boolean isRuleViolated = type.isRuleViolated(sensorReading);
+
+    if (isRuleViolated) {
+      Alert newAlert = new Alert(type.getFormattedMessage(sensorReading.getValue()), sensorReading.getTimestamp(), sensor);
+      sensor.getAlerts().add(newAlert);
+    }
+
     sensorReadingRepository.save(sensorReading);
+    sensorRepository.save(sensor);
     return sensorReading;
   }
 
