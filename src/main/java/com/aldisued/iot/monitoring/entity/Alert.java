@@ -1,5 +1,6 @@
 package com.aldisued.iot.monitoring.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
@@ -20,6 +21,7 @@ public class Alert {
 
     @ManyToOne
     @JoinColumn(name = "sensor_id", nullable = false)
+    @JsonIgnore
     private Sensor sensor;
 
     public Alert() {

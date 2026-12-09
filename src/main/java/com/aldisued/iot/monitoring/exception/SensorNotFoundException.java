@@ -4,8 +4,14 @@ import java.util.UUID;
 
 public class SensorNotFoundException extends RuntimeException {
 
-    public SensorNotFoundException(UUID uuid) {
-        super("Sensor not found with id: %s".formatted(uuid.toString()));
+  private final UUID sensorId;
+
+  public SensorNotFoundException(UUID sensorId) {
+    super("Sensor not found with id: %s".formatted(sensorId.toString()));
+    this.sensorId = sensorId;
     }
 
+  public UUID getSensorId() {
+    return this.sensorId;
+  }
 }
