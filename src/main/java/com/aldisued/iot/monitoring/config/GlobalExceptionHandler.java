@@ -1,0 +1,52 @@
+package com.aldisued.iot.monitoring.config;
+
+import com.aldisued.iot.monitoring.exception.SensorNotFoundException;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+import java.util.Map;
+
+@RestControllerAdvice
+public class GlobalExceptionHandler {
+
+	@ExceptionHandler(SensorNotFoundException.class)
+	public ResponseEntity<String> handleSensorNotFoundException(
+			SensorNotFoundException ex
+	) {
+		// not found exposes info that is not intended, bad request instead could be better?
+		return ResponseEntity.notFound()
+				.build();
+	}
+
+	@ExceptionHandler(MethodArgumentNotValidException.class)
+	public ResponseEntity<Map<String, String>> handleValidation(
+			MethodArgumentNotValidException ex
+	) {
+		return ResponseEntity.badRequest().build();
+	}
+
+	@ExceptionHandler(DataIntegrityViolationException.class)
+	public ResponseEntity<Map<String, String>> handleDataIntegrityViolation(
+			DataIntegrityViolationException ex) {
+
+		Throwable cause = ex.getCause();
+
+		if (cause instanceof org.hibernate.exception.ConstraintViolationException cve) {
+
+			String constraintName = cve.getConstraintName();
+
+			if ("ux_sensor_name".equalsIgnoreCase(constraintName)) {
+				return ResponseEntity.status(HttpStatus.CONFLICT)
+						.body(Map.of("message", "Sensor with name already exists."));
+			}
+		}
+
+		return ResponseEntity.badRequest().build();
+	}
+
+}
+
