@@ -7,9 +7,14 @@ import com.aldisued.iot.monitoring.exception.AlertNotFoundForSensorException;
 import com.aldisued.iot.monitoring.exception.SensorNotFoundException;
 import com.aldisued.iot.monitoring.repository.AlertRepository;
 import com.aldisued.iot.monitoring.repository.SensorRepository;
+import org.jspecify.annotations.Nullable;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionStatus;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionCallback;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.util.UUID;
 
@@ -19,17 +24,34 @@ public class AlertService {
   private final AlertRepository alertRepository;
   private final SensorRepository sensorRepository;
   private final KafkaTemplate<String, AlertDto> kafkaTemplate;
+  private final TransactionTemplate transactionTemplate;
 
   public AlertService(AlertRepository alertRepository, SensorRepository sensorRepository,
-                      KafkaTemplate<String, AlertDto> kafkaTemplate) {
+                      KafkaTemplate<String, AlertDto> kafkaTemplate, PlatformTransactionManager transactionTemplate) {
     this.alertRepository = alertRepository;
     this.sensorRepository = sensorRepository;
     this.kafkaTemplate = kafkaTemplate;
+    this.transactionTemplate = new TransactionTemplate(transactionTemplate);
   }
 
+  @Transactional
   public Alert saveAlert(AlertDto alertDto) {
-    // TODO: Task 6
-    return null;
+
+    Alert alert = transactionTemplate.execute(new TransactionCallback<Alert>() {
+      @Override
+      public @Nullable Alert doInTransaction(TransactionStatus status) {
+        UUID sensorId = alertDto.sensorId();
+        Sensor sensor = sensorRepository.findById(sensorId)
+                .orElseThrow(() -> new SensorNotFoundException(sensorId));
+        Alert alert = new Alert(alertDto.message(), alertDto.timestamp(), sensor);
+        alertRepository.save(alert);
+        return alert;
+      }
+    });
+
+    kafkaTemplate.send("alerts", alertDto);
+
+    return alert;
   }
 
   @Transactional
