@@ -40,7 +40,8 @@ public class KafkaConfig {
 	@Bean
 	public ConcurrentKafkaListenerContainerFactory<String, byte[]>
 	kafkaListenerContainerFactory(
-					ConsumerFactory<String, byte[]> consumerFactory) {
+					ConsumerFactory<String, byte[]> consumerFactory,
+					DefaultErrorHandler errorHandler) {
 		ConcurrentKafkaListenerContainerFactory<String, byte[]> factory
 						= new ConcurrentKafkaListenerContainerFactory<>();
 
@@ -48,6 +49,8 @@ public class KafkaConfig {
 		factory.setRecordMessageConverter(
 						new ByteArrayJacksonJsonMessageConverter()
 		);
+
+		factory.setCommonErrorHandler(errorHandler);
 
 		return factory;
 	}
