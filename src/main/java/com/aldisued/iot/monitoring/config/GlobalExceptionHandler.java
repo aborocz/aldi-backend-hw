@@ -1,5 +1,6 @@
 package com.aldisued.iot.monitoring.config;
 
+import com.aldisued.iot.monitoring.exception.AlertNotFoundForSensorException;
 import com.aldisued.iot.monitoring.exception.SensorNotFoundException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
@@ -20,6 +21,15 @@ public class GlobalExceptionHandler {
 		// not found exposes info that is not intended, bad request instead could be better?
 		return ResponseEntity.notFound()
 				.build();
+	}
+
+	@ExceptionHandler(AlertNotFoundForSensorException.class)
+	public ResponseEntity<String> handleSensorNotFoundException(
+					AlertNotFoundForSensorException ex
+	) {
+		// not found exposes info that is not intended, bad request instead could be better?
+		return ResponseEntity.notFound()
+						.build();
 	}
 
 	@ExceptionHandler(MethodArgumentNotValidException.class)

@@ -9,7 +9,6 @@ import com.aldisued.iot.monitoring.repository.SensorRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -27,11 +26,9 @@ public class SensorReadingService {
   @Transactional
   public SensorReading saveSensorReading(SensorReadingDto sensorReadingDto) {
     UUID sensorId = sensorReadingDto.sensorId();
-    Optional<Sensor> byId = sensorRepository.findById(sensorId);
-    if (byId.isEmpty()) {
-      throw new SensorNotFoundException(sensorId);
-    }
-    SensorReading sensorReading = new SensorReading(sensorReadingDto.value(), sensorReadingDto.timestamp(), byId.get());
+    Sensor sensor = sensorRepository.findById(sensorId)
+            .orElseThrow(() -> new SensorNotFoundException(sensorId));
+    SensorReading sensorReading = new SensorReading(sensorReadingDto.value(), sensorReadingDto.timestamp(), sensor);
     sensorReadingRepository.save(sensorReading);
     return sensorReading;
   }
