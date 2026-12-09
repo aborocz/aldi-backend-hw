@@ -70,11 +70,5 @@ public class GlobalExceptionHandler {
 		return ResponseEntity.badRequest().build();
 	}
 
-	@ExceptionHandler(Exception.class)
-	public ResponseEntity<String> handleException(Exception ex) {
-		logger.error("Unexpected error occurred", ex);
-		return ResponseEntity.internalServerError().build();
-	}
-
 }
 
